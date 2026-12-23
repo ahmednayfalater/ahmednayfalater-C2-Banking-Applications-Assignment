@@ -28,7 +28,9 @@ if (!isAuthenticated)
 
 decimal balance = 15000m;
 decimal totalWithdrawn = 0m;
+decimal totalDeposited = 0m;
 decimal dailyLimit = 10000m;
+decimal depositLimit = 20000m;
 const decimal minWithdrawal = 100m;
 const decimal maxWithdrawal = 5000m;
 int notes200 = 20;
@@ -113,7 +115,61 @@ while (isRunning)
     }
     else if (choice == "3")
     {
-        Console.WriteLine("Deposit is not ready yet.");
+        Console.Write("How many banknotes do you have? ");
+        string? countText = Console.ReadLine();
+
+        if (!int.TryParse(countText, out int noteCount) || noteCount <= 0)
+        {
+            Console.WriteLine("Invalid number of banknotes.");
+        }
+        else
+        {
+            decimal depositTotal = 0m;
+            int accepted200 = 0;
+            int accepted100 = 0;
+            bool limitReached = false;
+
+            for (int i = 1; i <= noteCount && !limitReached; i++)
+            {
+                Console.Write($"Banknote {i} of {noteCount}: ");
+                string? noteText = Console.ReadLine();
+
+                if (!int.TryParse(noteText, out int note) || (note != 100 && note != 200))
+                {
+                    Console.WriteLine("Rejected: only 100 and 200 EGP banknotes are accepted.");
+                }
+                else if (depositTotal + note > depositLimit)
+                {
+                    Console.WriteLine($"Deposit limit of {depositLimit:N2} EGP reached. No more banknotes accepted.");
+                    limitReached = true;
+                }
+                else
+                {
+                    depositTotal += note;
+                    if (note == 200)
+                    {
+                        accepted200++;
+                    }
+                    else
+                    {
+                        accepted100++;
+                    }
+                }
+            }
+
+            if (depositTotal == 0)
+            {
+                Console.WriteLine("No deposit was made.");
+            }
+            else
+            {
+                balance += depositTotal;
+                totalDeposited += depositTotal;
+                notes200 += accepted200;
+                notes100 += accepted100;
+                Console.WriteLine($"Deposited: {depositTotal:N2} EGP");
+            }
+        }
     }
     else if (choice == "4")
     {
