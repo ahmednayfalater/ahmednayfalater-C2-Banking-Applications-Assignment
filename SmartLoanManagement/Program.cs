@@ -127,3 +127,104 @@ Console.WriteLine($"Date of Birth         : {dateOfBirth:dd/MM/yyyy}");
 Console.WriteLine($"Age                   : {ageYears} years");
 Console.WriteLine($"Employment Start Date : {employmentStartDate:dd/MM/yyyy}");
 Console.WriteLine($"Employment Duration   : {employmentMonths} months");
+
+
+// ================= Story 2.3: Financing plans =================
+decimal monthlyRate = annualRate / 100m / 12m;
+
+// Flat interest plan
+decimal flatTotalInterest = Math.Round(requestedAmount * annualRate / 100m * durationMonths / 12m, 2, MidpointRounding.AwayFromZero);
+decimal flatTotalRepayment = requestedAmount + flatTotalInterest;
+decimal flatInstallment = Math.Round(flatTotalRepayment / durationMonths, 2, MidpointRounding.AwayFromZero);
+
+// Reducing balance plan: installment
+decimal reducingInstallment;
+if (monthlyRate == 0)
+{
+    reducingInstallment = Math.Round(requestedAmount / durationMonths, 2, MidpointRounding.AwayFromZero);
+}
+else
+{
+    decimal growthFactor = 1m;
+    for (int month = 1; month <= durationMonths; month++)
+    {
+        growthFactor *= 1 + monthlyRate;
+    }
+
+    reducingInstallment = Math.Round(requestedAmount * monthlyRate * growthFactor / (growthFactor - 1), 2, MidpointRounding.AwayFromZero);
+}
+
+// Reducing balance plan: walk through the schedule to get the total interest
+decimal openingBalance = requestedAmount;
+decimal reducingTotalInterest = 0m;
+decimal finalPayment = 0m;
+
+for (int month = 1; month <= durationMonths; month++)
+{
+    decimal monthInterest = Math.Round(openingBalance * monthlyRate, 2, MidpointRounding.AwayFromZero);
+    decimal payment = reducingInstallment;
+
+    if (month == durationMonths)
+    {
+        payment = openingBalance + monthInterest;
+        finalPayment = payment;
+    }
+
+    decimal principalPart = payment - monthInterest;
+    reducingTotalInterest += monthInterest;
+    openingBalance -= principalPart;
+}
+
+decimal reducingTotalRepayment = requestedAmount + reducingTotalInterest;
+
+decimal installmentDifference = Math.Abs(flatInstallment - reducingInstallment);
+decimal interestDifference = Math.Abs(flatTotalInterest - reducingTotalInterest);
+decimal repaymentDifference = Math.Abs(flatTotalRepayment - reducingTotalRepayment);
+
+string lowerCostPlan;
+if (flatTotalRepayment < reducingTotalRepayment)
+{
+    lowerCostPlan = "Flat Interest";
+}
+else if (reducingTotalRepayment < flatTotalRepayment)
+{
+    lowerCostPlan = "Reducing Balance";
+}
+else
+{
+    lowerCostPlan = "Both plans cost the same";
+}
+
+// ================= Story 2.2: Financial assessment =================
+decimal disposableIncome = monthlyIncome - livingExpenses - existingDebt;
+decimal currentDebtRatio = existingDebt / monthlyIncome * 100m;
+decimal totalDebtAfter = existingDebt + reducingInstallment;
+decimal updatedDebtRatio = totalDebtAfter / monthlyIncome * 100m;
+decimal remainingIncome = monthlyIncome - livingExpenses - totalDebtAfter;
+
+// ================= Output =================
+Console.WriteLine();
+Console.WriteLine("REQUESTED FINANCING");
+Console.WriteLine($"{"Financing Amount",-36}: {requestedAmount:N2} EGP");
+Console.WriteLine($"{"Financing Duration",-36}: {durationMonths} months");
+Console.WriteLine($"{"Annual Interest Rate",-36}: {annualRate:N2}%");
+
+Console.WriteLine();
+Console.WriteLine("FINANCIAL POSITION");
+Console.WriteLine($"{"Monthly Net Income",-36}: {monthlyIncome:N2} EGP");
+Console.WriteLine($"{"Monthly Living Expenses",-36}: {livingExpenses:N2} EGP");
+Console.WriteLine($"{"Existing Monthly Debt Payments",-36}: {existingDebt:N2} EGP");
+Console.WriteLine($"{"Disposable Income Before Financing",-36}: {disposableIncome:N2} EGP");
+Console.WriteLine($"{"Current Debt-to-Income Ratio",-36}: {currentDebtRatio:N2}%");
+Console.WriteLine($"{"Total Monthly Debt After Financing",-36}: {totalDebtAfter:N2} EGP");
+Console.WriteLine($"{"Updated Debt-to-Income Ratio",-36}: {updatedDebtRatio:N2}%");
+Console.WriteLine($"{"Remaining Monthly Income",-36}: {remainingIncome:N2} EGP");
+
+Console.WriteLine();
+Console.WriteLine("FINANCING PLANS COMPARISON");
+Console.WriteLine($"{"EGP",-24}{"Flat Interest",18}{"Reducing Balance",20}{"Difference",16}");
+Console.WriteLine($"{"Monthly Installment",-24}{flatInstallment,18:N2}{reducingInstallment,20:N2}{installmentDifference,16:N2}");
+Console.WriteLine($"{"Total Interest",-24}{flatTotalInterest,18:N2}{reducingTotalInterest,20:N2}{interestDifference,16:N2}");
+Console.WriteLine($"{"Total Repayment",-24}{flatTotalRepayment,18:N2}{reducingTotalRepayment,20:N2}{repaymentDifference,16:N2}");
+Console.WriteLine();
+Console.WriteLine($"Lower Total Cost : {lowerCostPlan}");
