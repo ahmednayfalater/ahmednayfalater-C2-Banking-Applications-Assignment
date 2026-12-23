@@ -228,3 +228,94 @@ Console.WriteLine($"{"Total Interest",-24}{flatTotalInterest,18:N2}{reducingTota
 Console.WriteLine($"{"Total Repayment",-24}{flatTotalRepayment,18:N2}{reducingTotalRepayment,20:N2}{repaymentDifference,16:N2}");
 Console.WriteLine();
 Console.WriteLine($"Lower Total Cost : {lowerCostPlan}");
+
+// ================= Story 2.4: Eligibility and risk =================
+const int minAge = 21;
+const int maxAge = 60;
+const decimal minIncome = 5000m;
+const int minEmploymentMonths = 6;
+const int minDuration = 6;
+const int maxDuration = 60;
+const decimal maxAmount = 500000m;
+const decimal maxDebtRatio = 40m;
+const decimal minRemainingIncome = 2000m;
+
+int rejectionCount = 0;
+string rejectionReasons = "";
+
+if (ageYears < minAge || ageYears > maxAge)
+{
+    rejectionCount++;
+    rejectionReasons += "  - Customer age must be between 21 and 60 years.\n";
+}
+
+if (monthlyIncome < minIncome)
+{
+    rejectionCount++;
+    rejectionReasons += "  - Monthly net income must be at least 5,000.00 EGP.\n";
+}
+
+if (employmentMonths < minEmploymentMonths)
+{
+    rejectionCount++;
+    rejectionReasons += "  - Employment duration must be at least 6 completed months.\n";
+}
+
+if (durationMonths < minDuration || durationMonths > maxDuration)
+{
+    rejectionCount++;
+    rejectionReasons += "  - Financing duration must be between 6 and 60 months.\n";
+}
+
+if (requestedAmount > maxAmount)
+{
+    rejectionCount++;
+    rejectionReasons += "  - Requested financing amount must not exceed 500,000.00 EGP.\n";
+}
+
+if (updatedDebtRatio > maxDebtRatio)
+{
+    rejectionCount++;
+    rejectionReasons += "  - Updated debt-to-income ratio must not exceed 40.00%.\n";
+}
+
+if (remainingIncome < minRemainingIncome)
+{
+    rejectionCount++;
+    rejectionReasons += "  - Remaining monthly income must be at least 2,000.00 EGP.\n";
+}
+
+bool isApproved = rejectionCount == 0;
+
+string riskLevel;
+if (updatedDebtRatio <= 20m)
+{
+    riskLevel = "Low Risk";
+}
+else if (updatedDebtRatio <= 30m)
+{
+    riskLevel = "Medium Risk";
+}
+else if (updatedDebtRatio <= 40m)
+{
+    riskLevel = "High Risk";
+}
+else
+{
+    riskLevel = "Unacceptable Risk";
+}
+
+Console.WriteLine();
+Console.WriteLine("RISK AND ELIGIBILITY");
+Console.WriteLine($"{"Risk Classification",-36}: {riskLevel}");
+
+if (isApproved)
+{
+    Console.WriteLine($"{"Application Decision",-36}: APPROVED");
+}
+else
+{
+    Console.WriteLine($"{"Application Decision",-36}: REJECTED");
+    Console.WriteLine("Rejection Reasons:");
+    Console.Write(rejectionReasons);
+}
