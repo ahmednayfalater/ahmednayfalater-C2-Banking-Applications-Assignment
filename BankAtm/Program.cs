@@ -27,6 +27,12 @@ if (!isAuthenticated)
 }
 
 decimal balance = 15000m;
+decimal totalWithdrawn = 0m;
+decimal dailyLimit = 10000m;
+const decimal minWithdrawal = 100m;
+const decimal maxWithdrawal = 5000m;
+int notes200 = 20;
+int notes100 = 30;
 bool isRunning = true;
 
 while (isRunning)
@@ -42,7 +48,68 @@ while (isRunning)
     }
     else if (choice == "2")
     {
-        Console.WriteLine("Withdraw is not ready yet.");
+        decimal dailyRemaining = dailyLimit - totalWithdrawn;
+
+        Console.Write("Amount to withdraw: ");
+        string? amountText = Console.ReadLine();
+
+        if (!decimal.TryParse(amountText, out decimal amount))
+        {
+            Console.WriteLine("Rejected: please enter a valid number.");
+        }
+        else if (amount < minWithdrawal)
+        {
+            Console.WriteLine($"Rejected: the minimum withdrawal is {minWithdrawal:N2} EGP.");
+        }
+        else if (amount > maxWithdrawal)
+        {
+            Console.WriteLine($"Rejected: the maximum per withdrawal is {maxWithdrawal:N2} EGP.");
+        }
+        else if (amount % 100 != 0)
+        {
+            Console.WriteLine("Rejected: the amount must be a multiple of 100.");
+        }
+        else if (amount > balance)
+        {
+            Console.WriteLine("Rejected: not enough balance.");
+        }
+        else if (amount > dailyRemaining)
+        {
+            Console.WriteLine($"Rejected: daily limit exceeded. Remaining today: {dailyRemaining:N2} EGP.");
+        }
+        else
+        {
+            int notes200ToGive = (int)(amount / 200);
+            if (notes200ToGive > notes200)
+            {
+                notes200ToGive = notes200;
+            }
+
+            decimal remaining = amount - notes200ToGive * 200;
+            int notes100ToGive = (int)(remaining / 100);
+
+            if (notes100ToGive > notes100)
+            {
+                Console.WriteLine("Rejected: the ATM cannot give this exact amount with the banknotes it has.");
+            }
+            else
+            {
+                balance -= amount;
+                totalWithdrawn += amount;
+                notes200 -= notes200ToGive;
+                notes100 -= notes100ToGive;
+
+                Console.WriteLine("Take:");
+                if (notes200ToGive > 0)
+                {
+                    Console.WriteLine($"  {notes200ToGive} x 200");
+                }
+                if (notes100ToGive > 0)
+                {
+                    Console.WriteLine($"  {notes100ToGive} x 100");
+                }
+            }
+        }
     }
     else if (choice == "3")
     {
