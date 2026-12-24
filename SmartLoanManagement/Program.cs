@@ -116,18 +116,25 @@ if (applicationDate.Day < employmentStartDate.Day)
     employmentMonths--;
 }
 
-Console.WriteLine();
-Console.WriteLine($"Customer Reference    : {customerReference}");
-Console.WriteLine($"Application Date      : {applicationDate:dd/MM/yyyy}");
-Console.WriteLine($"Full Name             : {fullName}");
-Console.WriteLine($"National ID           : {maskedId}");
-Console.WriteLine($"Email                 : {email}");
-Console.WriteLine($"Email Provider        : {emailProvider}");
-Console.WriteLine($"Date of Birth         : {dateOfBirth:dd/MM/yyyy}");
-Console.WriteLine($"Age                   : {ageYears} years");
-Console.WriteLine($"Employment Start Date : {employmentStartDate:dd/MM/yyyy}");
-Console.WriteLine($"Employment Duration   : {employmentMonths} months");
+string separator = new string('=', 94);
+string line = new string('-', 94);
 
+Console.WriteLine();
+Console.WriteLine(separator);
+Console.WriteLine("SMART LOAN MANAGEMENT SYSTEM - FINANCING REPORT");
+Console.WriteLine(separator);
+Console.WriteLine($"{"Customer Reference",-36}: {customerReference}");
+Console.WriteLine($"{"Application Date",-36}: {applicationDate:dd/MM/yyyy}");
+Console.WriteLine(line);
+Console.WriteLine("CUSTOMER PROFILE");
+Console.WriteLine($"{"Full Name",-36}: {fullName}");
+Console.WriteLine($"{"National ID",-36}: {maskedId}");
+Console.WriteLine($"{"Email",-36}: {email}");
+Console.WriteLine($"{"Email Provider",-36}: {emailProvider}");
+Console.WriteLine($"{"Date of Birth",-36}: {dateOfBirth:dd/MM/yyyy}");
+Console.WriteLine($"{"Age",-36}: {ageYears} years");
+Console.WriteLine($"{"Employment Start Date",-36}: {employmentStartDate:dd/MM/yyyy}");
+Console.WriteLine($"{"Employment Duration",-36}: {employmentMonths} months");
 
 // ================= Story 2.3: Financing plans =================
 decimal monthlyRate = annualRate / 100m / 12m;
@@ -204,12 +211,14 @@ decimal remainingIncome = monthlyIncome - livingExpenses - totalDebtAfter;
 
 // ================= Output =================
 Console.WriteLine();
+Console.WriteLine(line);
 Console.WriteLine("REQUESTED FINANCING");
 Console.WriteLine($"{"Financing Amount",-36}: {requestedAmount:N2} EGP");
 Console.WriteLine($"{"Financing Duration",-36}: {durationMonths} months");
 Console.WriteLine($"{"Annual Interest Rate",-36}: {annualRate:N2}%");
 
 Console.WriteLine();
+Console.WriteLine(line);
 Console.WriteLine("FINANCIAL POSITION");
 Console.WriteLine($"{"Monthly Net Income",-36}: {monthlyIncome:N2} EGP");
 Console.WriteLine($"{"Monthly Living Expenses",-36}: {livingExpenses:N2} EGP");
@@ -221,13 +230,14 @@ Console.WriteLine($"{"Updated Debt-to-Income Ratio",-36}: {updatedDebtRatio:N2}%
 Console.WriteLine($"{"Remaining Monthly Income",-36}: {remainingIncome:N2} EGP");
 
 Console.WriteLine();
+Console.WriteLine(line);
 Console.WriteLine("FINANCING PLANS COMPARISON");
 Console.WriteLine($"{"EGP",-24}{"Flat Interest",18}{"Reducing Balance",20}{"Difference",16}");
 Console.WriteLine($"{"Monthly Installment",-24}{flatInstallment,18:N2}{reducingInstallment,20:N2}{installmentDifference,16:N2}");
 Console.WriteLine($"{"Total Interest",-24}{flatTotalInterest,18:N2}{reducingTotalInterest,20:N2}{interestDifference,16:N2}");
 Console.WriteLine($"{"Total Repayment",-24}{flatTotalRepayment,18:N2}{reducingTotalRepayment,20:N2}{repaymentDifference,16:N2}");
 Console.WriteLine();
-Console.WriteLine($"Lower Total Cost : {lowerCostPlan}");
+Console.WriteLine($"{"Lower Total Cost",-36}: {lowerCostPlan}");
 
 // ================= Story 2.4: Eligibility and risk =================
 const int minAge = 21;
@@ -306,6 +316,7 @@ else
 }
 
 Console.WriteLine();
+Console.WriteLine(line);
 Console.WriteLine("RISK AND ELIGIBILITY");
 Console.WriteLine($"{"Risk Classification",-36}: {riskLevel}");
 
@@ -328,6 +339,7 @@ if (isApproved)
     Console.WriteLine($"{"Final Payment Date",-36}: {applicationDate.AddMonths(durationMonths):dd/MM/yyyy}");
 
     Console.WriteLine();
+    Console.WriteLine(line);
     Console.WriteLine("MONTHLY REPAYMENT SCHEDULE (REDUCING BALANCE, EGP)");
     Console.WriteLine($"{"No.",-5}{"Due Date",-12}{"Opening Balance",18}{"Payment",14}{"Interest",12}{"Principal",14}{"Closing Balance",18}");
 
@@ -352,3 +364,6 @@ if (isApproved)
         scheduleBalance = closingBalance;
     }
 }
+
+Console.WriteLine(separator);
+
