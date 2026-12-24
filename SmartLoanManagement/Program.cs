@@ -319,3 +319,36 @@ else
     Console.WriteLine("Rejection Reasons:");
     Console.Write(rejectionReasons);
 }
+
+
+// ================= Story 2.5: Repayment schedule =================
+if (isApproved)
+{
+    Console.WriteLine($"{"First Payment Date",-36}: {applicationDate.AddMonths(1):dd/MM/yyyy}");
+    Console.WriteLine($"{"Final Payment Date",-36}: {applicationDate.AddMonths(durationMonths):dd/MM/yyyy}");
+
+    Console.WriteLine();
+    Console.WriteLine("MONTHLY REPAYMENT SCHEDULE (REDUCING BALANCE, EGP)");
+    Console.WriteLine($"{"No.",-5}{"Due Date",-12}{"Opening Balance",18}{"Payment",14}{"Interest",12}{"Principal",14}{"Closing Balance",18}");
+
+    decimal scheduleBalance = requestedAmount;
+
+    for (int month = 1; month <= durationMonths; month++)
+    {
+        DateTime dueDate = applicationDate.AddMonths(month);
+        decimal interest = Math.Round(scheduleBalance * monthlyRate, 2, MidpointRounding.AwayFromZero);
+        decimal payment = reducingInstallment;
+
+        if (month == durationMonths)
+        {
+            payment = scheduleBalance + interest;
+        }
+
+        decimal principal = payment - interest;
+        decimal closingBalance = scheduleBalance - principal;
+
+        Console.WriteLine($"{month,-5}{dueDate,-12:dd/MM/yyyy}{scheduleBalance,18:N2}{payment,14:N2}{interest,12:N2}{principal,14:N2}{closingBalance,18:N2}");
+
+        scheduleBalance = closingBalance;
+    }
+}
